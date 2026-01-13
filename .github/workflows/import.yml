@@ -30,10 +30,10 @@ jobs:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
           # If file is compressed
-          if [[ dump.sql.gz ]]; then
-            gunzip -c dump.sql.gz | psql "$SUPABASE_DB_URL"
+          if [[ flight_database.zip ]]; then
+            gunzip -c flight_database.zip | psql "$SUPABASE_DB_URL"
           else
-            psql "$SUPABASE_DB_URL" -f flight_database.zip
+            psql "$SUPABASE_DB_URL" -f flight_database.sql
           fi
 
       - name: Import completed
