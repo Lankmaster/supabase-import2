@@ -1,0 +1,40 @@
+name: Supabase SQL Import
+
+on:
+  workflow_dispatch:  # Allows manual trigger
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: Set Supabase DB URL
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: echo "Supabase DB URL set"
+
+      - name: Disable synchronous commit (optional, faster)
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          psql "$SUPABASE_DB_URL" -c "SET synchronous_commit = OFF; SET statement_timeout = 0;"
+
+      - name: Import SQL file
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          # If file is compressed
+          if [[ dump.sql.gz ]]; then
+            gunzip -c dump.sql.gz | psql "$SUPABASE_DB_URL"
+          else
+            psql "$SUPABASE_DB_URL" -f flight_database.zip
+          fi
+
+      - name: Import completed
+        run: echo "SQL import finished!"
